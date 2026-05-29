@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/supabase_config.dart';
-import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
+import 'screens/dashboard/student_dashboard.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,36 +12,19 @@ Future<void> main() async {
     anonKey: SupabaseConfig.supabaseAnonKey,
   );
 
-  runApp(const SportsEventApp());
+  runApp(const StanesActivityHub());
 }
 
-class SportsEventApp extends StatelessWidget {
-  const SportsEventApp({super.key});
+class StanesActivityHub extends StatelessWidget {
+  const StanesActivityHub({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Sports Event Registration',
+      title: 'Stanes Activity Hub',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.blue,
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(
-          centerTitle: true,
-          elevation: 0,
-        ),
-        cardTheme: CardThemeData(
-          elevation: 2,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          filled: true,
-          fillColor: Colors.grey[50],
-        ),
-      ),
-      home: const HomeScreen(),
+      theme: AppTheme.darkPepsiBlueTheme,
+      home: const StudentDashboard(),
     );
   }
 }
