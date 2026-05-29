@@ -1,16 +1,12 @@
-# Sports Event Registration App
+# Stanes Activity Hub
 
-A Flutter mobile application for registering participants in sports events. Supports Basketball, Volleyball, Chess, and Table Tennis with Supabase backend.
+A Flutter mobile application for student activity management. Features a role-based dashboard with Sports, Languages, Music, and Extracurricular sections.
 
-## Features
+## Games Module
 
-- **Home Screen** — 4 sport cards with modern card-based UI
-- **Registration Forms** — Common fields + sport-specific fields with validation
-- **View Participants** — List all registrations with filter by sport and search by name
-- **Edit/Delete** — Modify or remove existing registrations
-- **Supabase Backend** — All data stored in a `registrations` table
+The Games module (Student → Sports → Games) enables students to register for sports games.
 
-## Sports Supported
+### Sports Supported
 
 | Sport | Type | Special Fields |
 |-------|------|---------------|
@@ -19,41 +15,51 @@ A Flutter mobile application for registering participants in sports events. Supp
 | ♟️ Chess | Individual | Rating (optional) |
 | 🏓 Table Tennis | Individual or Doubles | Mode selection, Partner Name |
 
+### Common Registration Fields
+
+- Full Name (text)
+- Date of Birth (date picker)
+- Gender (Male / Female / Other)
+- Division (Under-14 / Under-16 / Under-18 / Open)
+- House (Red / Blue / Green / Yellow)
+
 ## Tech Stack
 
-- **Frontend:** Flutter (Material 3)
+- **Frontend:** Flutter (Material Design 3)
 - **Backend:** Supabase (PostgreSQL)
-- **State Management:** setState (lightweight)
+- **Theme:** Dark Pepsi Blue + Yellow accents
+- **State Management:** setState
 
 ## Setup
 
 ### 1. Supabase Database
 
-Create a table called `registrations` in your Supabase project:
+Create a `registrations` table in your Supabase project:
 
 ```sql
 CREATE TABLE registrations (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   sport_type TEXT NOT NULL,
   full_name TEXT NOT NULL,
-  date_of_birth DATE NOT NULL,
-  gender TEXT NOT NULL,
-  division TEXT NOT NULL,
-  house TEXT NOT NULL,
-  sport_specific_data JSONB NOT NULL DEFAULT '{}',
+  date_of_birth DATE,
+  gender TEXT,
+  division TEXT,
+  house TEXT,
+  form_data JSONB NOT NULL DEFAULT '{}',
+  user_id UUID REFERENCES auth.users(id),
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Enable Row Level Security (optional, disable for development)
 ALTER TABLE registrations ENABLE ROW LEVEL SECURITY;
 
--- Allow all operations (adjust for production)
-CREATE POLICY "Allow all" ON registrations FOR ALL USING (true) WITH CHECK (true);
+-- Students can manage their own registrations
+CREATE POLICY "Students manage own registrations"
+  ON registrations FOR ALL
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
 ```
 
 ### 2. Configure Supabase Credentials
-
-Pass your Supabase URL and anon key via Dart defines when running:
 
 ```bash
 flutter run \
@@ -61,17 +67,10 @@ flutter run \
   --dart-define=SUPABASE_ANON_KEY=your-anon-key
 ```
 
-Or update the defaults in `lib/config/supabase_config.dart`.
-
-### 3. Install Dependencies
+### 3. Run
 
 ```bash
 flutter pub get
-```
-
-### 4. Run the App
-
-```bash
 flutter run
 ```
 
@@ -79,26 +78,42 @@ flutter run
 
 ```
 lib/
-├── main.dart                     # App entry point
+├── main.dart
 ├── config/
-│   ├── supabase_config.dart      # Supabase URL & key
-│   └── sport_config.dart         # Sport definitions (name, icon, color)
-├── models/
-│   └── registration.dart         # Registration data model
-├── services/
-│   └── supabase_service.dart     # CRUD operations
+│   └── supabase_config.dart
+├── theme/
+│   └── app_theme.dart              # Dark Pepsi Blue + Yellow theme
 ├── screens/
-│   ├── home_screen.dart          # Sport selection grid
-│   ├── registration_form_screen.dart  # Registration form
-│   └── participants_screen.dart  # View/filter/search/edit/delete
-└── widgets/
-    └── sport_card.dart           # Sport card widget
+│   └── dashboard/
+│       ├── student_dashboard.dart   # Main dashboard (Sports, Languages, Music, Extra)
+│       └── sports_section.dart      # Sports sub-sections (Athletics, Games)
+├── games/
+│   ├── games_home.dart              # 4 sport cards
+│   ├── basketball_form.dart         # Basketball registration
+│   ├── volleyball_form.dart         # Volleyball registration
+│   ├── chess_form.dart              # Chess registration
+│   ├── table_tennis_form.dart       # Table Tennis registration
+│   ├── common_form_fields.dart      # Shared form fields widget
+│   └── my_registrations.dart        # View/search/filter/delete registrations
+└── services/
+    └── games_service.dart           # Supabase CRUD for games
 ```
 
-## Common Registration Fields
+## Navigation Flow
 
-- Full Name (text)
-- Date of Birth (date picker)
-- Gender (Male / Female / Other)
-- Division (Under-14 / Under-16 / Under-18 / Open)
-- House (Red / Blue / Green / Yellow)
+```
+Student Dashboard
+  └── Sports
+       ├── Athletics (coming soon)
+       └── Games
+            ├── 🏀 Basketball → Registration Form
+            ├── 🏐 Volleyball → Registration Form
+            ├── ♟️ Chess → Registration Form
+            └── 🏓 Table Tennis → Registration Form
+```
+
+## Role Rules
+
+- **Students** — Can register for games, view/delete their registrations
+- **Faculty** — Read-only access (not yet implemented in this module)
+- **Admin** — Read-only access (not yet implemented in this module)
